@@ -1,8 +1,39 @@
-# Intl on Hermes
+# Intl & Temporal on Hermes
 
 Small React Native Android and iOS app using all twelve FormatJS Rust-backed Intl APIs.
 One screen shows results. Tests read the rendered text and compare a screenshot.
 Packaging lives in [FormatJS](https://github.com/formatjs/formatjs/tree/main/native/hermes/package).
+
+## Drop-in React Native packages (recommended)
+
+For React Native 0.76+ apps using New Architecture and Hermes, you do not need
+to wire CMake, Podfile symlinks, or TurboModule glue by hand. Install the
+autolinked wrapper packages instead:
+
+```sh
+npm install @formatjs/react-native-hermes-intl @formatjs/react-native-hermes-temporal
+cd ios && pod install
+```
+
+Omit `@formatjs/react-native-hermes-temporal` if you only need `Intl`. Import
+Intl first, then Temporal, at the top of your entry point (`index.js` /
+`index.ts`) before application code:
+
+```ts
+import '@formatjs/react-native-hermes-intl'
+import '@formatjs/react-native-hermes-temporal'
+```
+
+Gradle and CocoaPods automatically download, SHA-256 verify, and cache the
+matching prebuilt `formatjs-hermes-intl_v<version>` archive for the active
+platform. The Temporal wrapper reads the device's current IANA timezone
+automatically (`CFTimeZoneCopySystem` on iOS/macOS, `persist.sys.timezone` on
+Android) and installs `globalThis.Temporal` and
+`Date.prototype.toTemporalInstant`. Set `FORMATJS_HERMES_SDK` to point either
+wrapper at a local or custom-locale SDK build instead.
+
+The sections below show direct native SDK integration (as used by this repo's
+CMake / Podfile setup and custom-locale E2E tests).
 
 ## Android
 
@@ -11,8 +42,8 @@ Android device or x86_64 emulator. Set `ANDROID_HOME` and `ANDROID_NDK_HOME`.
 
 Download and extract `formatjs-hermes-intl-android.tar.gz` from an
 [SDK release](https://github.com/formatjs/formatjs/releases?q=formatjs-hermes-intl).
-Verify its checksums using the [SDK guide](https://github.com/formatjs/formatjs/tree/main/native/hermes/package).
-Until the first SDK release, use the source build below.
+Verify its checksums using the [SDK guide](https://github.com/formatjs/formatjs/tree/main/native/hermes/package),
+or build a custom-locale SDK from source using the steps below.
 
 ```sh
 export FORMATJS_HERMES_SDK=/absolute/path/to/extracted-sdk
@@ -27,8 +58,11 @@ npm run android
 ```
 
 CMake compiles the SDK adapter against React Native's JSI headers. The synchronous
-TurboModule calls `formatjs::installIntl(runtime)` before the app renders. Rust
-and default locale data are prebuilt; no Rust compiler needed for this path.
+TurboModule calls `formatjs::installIntl(runtime)` before the app renders (and
+can also link `formatjs_temporal(appmodules)` and call
+`formatjs::installTemporal(runtime, ...)` from the same SDK archive for
+Rust-backed `Temporal`). Rust and default locale data are prebuilt; no Rust
+compiler needed for this path.
 
 ## iOS
 
@@ -51,7 +85,7 @@ at `ios/FormatJSSDK`; keep that directory available when building from Xcode.
 The app compiles the SDK adapters against React Native's JSI headers and links
 the device or simulator Rust archive for its current architecture.
 
-Until an SDK release is available, build from the pinned FormatJS commit:
+To build the Apple SDK from source instead of downloading a release archive:
 
 ```sh
 git clone https://github.com/formatjs/formatjs.git /tmp/formatjs
