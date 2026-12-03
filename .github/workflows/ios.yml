@@ -20,13 +20,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        locale_data: [default, custom]
+        locale_data: [default, custom, all_locales]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
           repository: formatjs/formatjs
-          ref: 430684ec337cc7129898cafb0ec9798d90a30033
+          ref: bb790d67aebba67c2092671102799d1c5954eaa2
           path: formatjs
       - uses: actions/setup-node@v7
         with:
@@ -45,11 +45,14 @@ jobs:
         run: |
           export DEVELOPER_DIR="$(xcode-select -p)"
           args=(-c opt --config=hermes-apple)
+          target=//native/hermes/package:apple_sdk
           if [ "${{ matrix.locale_data }}" = custom ]; then
             args+=(--//crates/intl_data:locales=en,fr)
+          elif [ "${{ matrix.locale_data }}" = all_locales ]; then
+            target=//native/hermes/package:apple_sdk_all_locales
           fi
-          bazel build "${args[@]}" //native/hermes/package:apple_sdk
-          archive=$(bazel cquery "${args[@]}" --output=files //native/hermes/package:apple_sdk)
+          bazel build "${args[@]}" "$target"
+          archive=$(bazel cquery "${args[@]}" --output=files "$target")
           mkdir -p "$RUNNER_TEMP/formatjs-hermes-sdk"
           tar -xmzf "$archive" -C "$RUNNER_TEMP/formatjs-hermes-sdk"
           echo "FORMATJS_HERMES_SDK=$RUNNER_TEMP/formatjs-hermes-sdk" >> "$GITHUB_ENV"

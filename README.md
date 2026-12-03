@@ -78,7 +78,14 @@ Prebuilt SDK archives ship in two variants:
   set with lossless compression (~8.55 MB compiled locale packs per ABI).
 - **All locales (`all`, 657 CLDR locales):** prebuilt `*-all-locales.tar.gz`
   archives (~19.95 MB compiled locale packs per ABI). With the drop-in wrappers,
-  opt in with `FORMATJS_HERMES_SDK_LOCALES=all`.
+  opt in via `FORMATJS_HERMES_SDK_LOCALES=all`:
+
+```sh
+# iOS
+FORMATJS_HERMES_SDK_LOCALES=all pod install
+# Android
+FORMATJS_HERMES_SDK_LOCALES=all npx react-native run-android
+```
 
 To ship a smaller custom subset (for example `en,fr`), pass
 `--//crates/intl_data:locales=en,fr` using the
