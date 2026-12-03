@@ -25,18 +25,22 @@ import '@formatjs/react-native-hermes-temporal'
 ```
 
 Gradle and CocoaPods automatically download, SHA-256 verify, and cache the
-matching prebuilt `formatjs-hermes-intl_v<version>` archive. The Temporal
-wrapper reads the device's IANA timezone automatically and installs
-`globalThis.Temporal` and `Date.prototype.toTemporalInstant`. Set
-`FORMATJS_HERMES_SDK` to point either wrapper at a local or custom-locale SDK
-build.
+matching prebuilt `formatjs-hermes-intl_v<version>` archive (Android:
+`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`; iOS: `arm64` device,
+`arm64`/`x86_64` simulator). The Temporal wrapper reads the device's IANA
+timezone automatically and installs `globalThis.Temporal` and
+`Date.prototype.toTemporalInstant`. Set `FORMATJS_HERMES_SDK_LOCALES=all` to
+download the prebuilt all-locales archive instead of the default Chromium locale
+set, or set `FORMATJS_HERMES_SDK` to point either wrapper at a local or
+custom-locale SDK build.
 
 ## Running this example repo
 
 This repo demonstrates direct native SDK integration (CMake on Android,
 CocoaPods on iOS) and custom-locale E2E testing. Download and extract
 `formatjs-hermes-intl-android.tar.gz` or `formatjs-hermes-intl-apple.tar.gz`
-from a [FormatJS SDK release](https://github.com/formatjs/formatjs/releases?q=formatjs-hermes-intl),
+(or the `*-all-locales.tar.gz` variants for all 657 CLDR locales) from a
+[FormatJS SDK release](https://github.com/formatjs/formatjs/releases?q=formatjs-hermes-intl),
 then export `FORMATJS_HERMES_SDK` as its absolute path.
 
 ### Android
@@ -66,10 +70,17 @@ npm start
 npm run ios
 ```
 
-## Custom locales
+## Locales
 
-Default SDK archives compile Chromium desktop's UI language set into Rust. To
-build a custom subset (for example `en,fr`, or `\*` for all CLDR locales), pass
+Prebuilt SDK archives ship in two variants:
+
+- **Default (`chromium`, 351 locales):** compiles Chromium desktop's UI language
+  set with lossless compression (~8.55 MB compiled locale packs per ABI).
+- **All locales (`all`, 657 CLDR locales):** prebuilt `*-all-locales.tar.gz`
+  archives (~19.95 MB compiled locale packs per ABI). With the drop-in wrappers,
+  opt in with `FORMATJS_HERMES_SDK_LOCALES=all`.
+
+To ship a smaller custom subset (for example `en,fr`), pass
 `--//crates/intl_data:locales=en,fr` using the
 [SDK build-from-source guide](https://github.com/formatjs/formatjs/tree/main/native/hermes/package#build-from-source),
 extract the archive, and point `FORMATJS_HERMES_SDK` at it.
